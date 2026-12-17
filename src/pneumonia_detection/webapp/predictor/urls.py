@@ -1,0 +1,9 @@
+from django.urls import path
+from . import views
+
+app_name = "predictor"
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("health/", views.health, name="health"),
+    path("api/predict/", views.PredictionAPIView.as_view(), name="api_predict"),
+]

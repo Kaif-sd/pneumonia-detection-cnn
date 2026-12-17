@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Research demonstration for chest X-ray image classification.">
+  <title>Chest X-ray AI | Pneumonia Classification</title>
+  <link rel="stylesheet" href="{% static 'predictor/app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"> <span class="brand-mark">PX</span><span>Chest X-ray AI<small>Computer vision research demo</small></span></a>
+    <a class="api-link" href="/api/predict/">Prediction API</a>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">DEEP LEARNING · IMAGE CLASSIFICATION</div>
+      <h1>Chest X-ray<br><span>classification</span></h1>
+      <p class="intro">Explore an end-to-end computer vision workflow powered by a convolutional neural network.</p>
+    </section>
+    <section class="workspace">
+      <div class="panel upload-panel">
+        <div class="panel-heading"><div><span class="step">01</span><h2>Upload an image</h2></div><span class="muted">JPEG / PNG</span></div>
+        <p class="muted">Choose a chest X-ray image to run model inference.</p>
+        {% if messages %}{% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}{% endif %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <label class="dropzone" for="{{ form.image.id_for_label }}">
+            <span class="upload-icon">↑</span><strong>Select an X-ray image</strong><span class="muted">Click to browse files</span>
+            {{ form.image }}
+          </label>
+          {% if form.image.errors %}<div class="field-error">{{ form.image.errors }}</div>{% endif %}
+          <button class="submit" type="submit">Run classification <span>→</span></button>
+        </form>
+        <p class="privacy-note">Uploaded images are not retained in prediction history.</p>
+      </div>
+      <div class="panel result-panel">
+        <div class="panel-heading"><div><span class="step">02</span><h2>Inference result</h2></div><span class="live-dot">MODEL OUTPUT</span></div>
+        {% if result %}
+          <div class="result-label {% if result.label == 'PNEUMONIA' %}warning{% else %}success{% endif %}">{{ result.label }}</div>
+          <p class="muted">Predicted class at threshold {{ result.threshold|floatformat:2 }}</p>
+          <div class="metric"><div><span>Pneumonia score</span><strong>{{ result.pneumonia_probability|floatformat:4 }}</strong></div><div class="track"><progress max="1" value="{{ result.pneumonia_probability }}"></progress></div></div>
+          <div class="result-foot">Model: {{ result.model_name }}</div>
+        {% else %}
+          <div class="empty-state"><div class="scan-icon">⌁</div><strong>Awaiting image</strong><p>Your model output will appear here after inference.</p></div>
+        {% endif %}
+      </div>
+    </section>
+    <section class="disclaimer"><strong>Research use only.</strong> This application is not a medical device and must not be used for diagnosis, triage, treatment, or clinical decisions. Model predictions are not clinically validated.</section>
+    <section class="history">
+      <div class="section-title"><div><span class="step">03</span><h2>Recent inference activity</h2></div><span class="muted">Latest 8 records</span></div>
+      {% if history %}
+      <div class="history-table"><div class="history-row table-head"><span>CLASS</span><span>PNEUMONIA SCORE</span><span>MODEL</span><span>TIME (UTC)</span></div>
+      {% for item in history %}<div class="history-row"><span class="tag {% if item.label == 'PNEUMONIA' %}tag-warn{% else %}tag-ok{% endif %}">{{ item.label }}</span><span>{{ item.pneumonia_probability|floatformat:4 }}</span><span>{{ item.model_name|default:"—" }}</span><span>{{ item.created_at|date:"Y-m-d H:i" }}</span></div>{% endfor %}</div>
+      {% else %}<p class="muted">No predictions have been recorded yet.</p>{% endif %}
+    </section>
+  </main>
+  <footer><span>Chest X-ray AI · Research demonstration</span><span>Built with Django & TensorFlow</span></footer>
+</body>
+</html>

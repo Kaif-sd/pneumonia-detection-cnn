@@ -1,0 +1,25 @@
+seed: 42
+image:
+  height: 224
+  width: 224
+  channels: 1
+  grayscale: true
+training:
+  batch_size: 32
+  epochs: 30
+  learning_rate: 0.001
+  early_stopping_patience: 6
+  reduce_lr_patience: 3
+  class_weight: true
+  threshold: 0.5
+augmentation:
+  enabled: true
+  rotation: 0.05
+  zoom: 0.10
+  contrast: 0.10
+models:
+  cnn:
+    dropout: 0.35
+    filters: [32, 64, 128]
+  vgg16:
+    dropout: 0.40
